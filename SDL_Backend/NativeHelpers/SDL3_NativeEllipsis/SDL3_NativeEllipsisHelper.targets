@@ -1,44 +1,29 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- SDK-hosted builds delegate C compilation to the Visual Studio C++ toolset. -->
+  <Import Project="$(MSBuildToolsPath)\NuGet.targets" />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.TestPlatform.targets" Condition="Exists('$(MSBuildToolsPath)\Microsoft.TestPlatform.targets')" />
   <PropertyGroup>
-	<SdlNativeEllipsisHelperDir>$(MSBuildThisFileDirectory)</SdlNativeEllipsisHelperDir>
-	<SdlNativeEllipsisHelperProject>$(SdlNativeEllipsisHelperDir)sdl_native_ellipsis_helper.vcxproj</SdlNativeEllipsisHelperProject>
-	<SdlNativeEllipsisManagedPlatform Condition="'$(Platform)' != ''">$(Platform)</SdlNativeEllipsisManagedPlatform>
-	<SdlNativeEllipsisManagedPlatform Condition="'$(SdlNativeEllipsisManagedPlatform)' == ''">$(PlatformTarget)</SdlNativeEllipsisManagedPlatform>
-	<SdlNativeEllipsisHelperNativePlatform Condition="'$(Platform)' == 'x86' Or '$(PlatformTarget)' == 'x86'">Win32</SdlNativeEllipsisHelperNativePlatform>
-	<SdlNativeEllipsisHelperNativePlatform Condition="'$(SdlNativeEllipsisHelperNativePlatform)' == ''">x64</SdlNativeEllipsisHelperNativePlatform>
-	<SdlNativeEllipsisHelperOutputDir>$(MSBuildProjectDirectory)\bin\$(SdlNativeEllipsisManagedPlatform)\$(Configuration)\$(TargetFramework)\</SdlNativeEllipsisHelperOutputDir>
-	<SdlNativeEllipsisHelperOutputDll>$(SdlNativeEllipsisHelperOutputDir)sdl_native_ellipsis_helper.dll</SdlNativeEllipsisHelperOutputDll>
-	<SdlNativeEllipsisHelperIntermediateDir>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)sdl_native_ellipsis_helper\$(SdlNativeEllipsisHelperNativePlatform)\$(Configuration)\</SdlNativeEllipsisHelperIntermediateDir>
-	<SdlNativeEllipsisVCTargetsPath Condition="'$(VCTargetsPath)' != ''">$(VCTargetsPath)</SdlNativeEllipsisVCTargetsPath>
-	<SdlNativeEllipsisVCTargetsPath Condition="'$(SdlNativeEllipsisVCTargetsPath)' == '' And Exists('$(MSBuildProgramFiles32)\Microsoft Visual Studio\18\BuildTools\MSBuild\Microsoft\VC\v180\Microsoft.Cpp.Default.props')">$(MSBuildProgramFiles32)\Microsoft Visual Studio\18\BuildTools\MSBuild\Microsoft\VC\v180\</SdlNativeEllipsisVCTargetsPath>
-	<SdlNativeEllipsisVCTargetsPath Condition="'$(SdlNativeEllipsisVCTargetsPath)' == '' And Exists('$(MSBuildProgramFiles32)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\Microsoft.Cpp.Default.props')">$(MSBuildProgramFiles32)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\</SdlNativeEllipsisVCTargetsPath>
-	<SdlNativeEllipsisMSBuildExe Condition="'$(SdlNativeEllipsisMSBuildExe)' == '' And Exists('$(MSBuildProgramFiles32)\Microsoft Visual Studio\18\BuildTools\MSBuild\Current\Bin\MSBuild.exe')">$(MSBuildProgramFiles32)\Microsoft Visual Studio\18\BuildTools\MSBuild\Current\Bin\MSBuild.exe</SdlNativeEllipsisMSBuildExe>
-	<SdlNativeEllipsisMSBuildExe Condition="'$(SdlNativeEllipsisMSBuildExe)' == '' And Exists('$(MSBuildProgramFiles32)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe')">$(MSBuildProgramFiles32)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe</SdlNativeEllipsisMSBuildExe>
+    <IsTestProject>false</IsTestProject>
+    <_EllipsisVsWhere>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</_EllipsisVsWhere>
+    <_EllipsisBuildArgs>&quot;$(MSBuildProjectFullPath)&quot; /p:Configuration=&quot;$(Configuration)&quot; /p:Platform=&quot;$(Platform)&quot; /nologo /v:minimal</_EllipsisBuildArgs>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-	<SdlNativeEllipsisHelperInput Include="$(SdlNativeEllipsisHelperDir)sdl_native_ellipsis_helper.c" />
-	<SdlNativeEllipsisHelperInput Include="$(SdlNativeEllipsisHelperDir)sdl_native_ellipsis_helper.h" />
-	<SdlNativeEllipsisHelperInput Include="$(SdlNativeEllipsisHelperProject)" />
-	<SdlNativeEllipsisHelperInput Include="$(SdlNativeEllipsisHelperDir)SdlNativeEllipsisHelper.targets" />
-	<ContentWithTargetPath Include="$(SdlNativeEllipsisHelperOutputDll)">
-	  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  <TargetPath>sdl_native_ellipsis_helper.dll</TargetPath>
-	  <Visible>false</Visible>
-	</ContentWithTargetPath>
-  </ItemGroup>
-
-  <Target
-	Name="BuildSdlNativeEllipsisHelper"
-	BeforeTargets="CoreCompile"
-	Condition="'$(OS)' == 'Windows_NT'"
-	Inputs="@(SdlNativeEllipsisHelperInput)"
-	Outputs="$(SdlNativeEllipsisHelperOutputDll)">
-	<MakeDir Directories="$(SdlNativeEllipsisHelperOutputDir)" />
-	<Error
-	  Condition="'$(SdlNativeEllipsisMSBuildExe)' == ''"
-	  Text="Unable to locate Visual Studio MSBuild.exe for sdl_native_ellipsis_helper. Install Visual Studio Build Tools or set SdlNativeEllipsisMSBuildExe." />
-	<Exec
-	  Command="&quot;$(SdlNativeEllipsisMSBuildExe)&quot; &quot;$(SdlNativeEllipsisHelperProject)&quot; /t:Build /p:Configuration=$(Configuration) /p:Platform=$(SdlNativeEllipsisHelperNativePlatform) /p:OutDir=$(SdlNativeEllipsisHelperOutputDir) /p:IntDir=$(SdlNativeEllipsisHelperIntermediateDir) /p:WindowsTargetPlatformVersion=10.0 /nologo /v:minimal" />
+  <Target Name="FindEllipsisMSBuild">
+    <Exec Condition="'$(SdlNativeEllipsisMSBuildExe)' == '' and Exists('$(_EllipsisVsWhere)')"
+          Command="&quot;$(_EllipsisVsWhere)&quot; -latest -products * -version &quot;[18.0,19.0)&quot; -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find MSBuild\Current\Bin\MSBuild.exe"
+          ConsoleToMSBuild="true" StandardOutputImportance="Low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="SdlNativeEllipsisMSBuildExe" />
+    </Exec>
+    <Error Condition="!Exists('$(SdlNativeEllipsisMSBuildExe)')"
+           Text="SDL3_NativeEllipsis needs Visual Studio 2026 MSBuild with the C++ x86/x64 tools. Install those tools or set SdlNativeEllipsisMSBuildExe to MSBuild.exe." />
   </Target>
+
+  <Target Name="Build" DependsOnTargets="FindEllipsisMSBuild" Returns="$(OutDir)$(TargetName).dll">
+    <Exec Command="&quot;$(SdlNativeEllipsisMSBuildExe)&quot; $(_EllipsisBuildArgs) /t:Build" />
+  </Target>
+  <Target Name="Clean" DependsOnTargets="FindEllipsisMSBuild">
+    <Exec Command="&quot;$(SdlNativeEllipsisMSBuildExe)&quot; $(_EllipsisBuildArgs) /t:Clean" />
+  </Target>
+  <Target Name="Rebuild" DependsOnTargets="Clean;Build" />
+  <Target Name="GetTargetPath" Returns="$(OutDir)$(TargetName).dll" />
 </Project>

@@ -15,7 +15,13 @@
     <Platform Solution="*|x64" Project="x64" />
     <Platform Solution="*|x86" Project="x86" />
   </Project>
+  <Project Path="SDL_Backend/NativeHelpers/SDL3_NativeEllipsis/SDL3_NativeEllipsis.vcxproj" Id="ef148ec7-0cfa-4f1f-a8a4-3ab86b5ea5d6">
+    <Platform Solution="*|x64" Project="x64" />
+    <Platform Solution="*|x86" Project="Win32" />
+  </Project>
   <Project Path="SDL3_Backend_Tests/SDL3_Backend_Tests.csproj">
     <Platform Solution="*|x64" Project="x64" />
+    <Platform Solution="*|x86" Project="x64" />
+    <Build Solution="*|x86" Project="false" />
   </Project>
 </Solution>
